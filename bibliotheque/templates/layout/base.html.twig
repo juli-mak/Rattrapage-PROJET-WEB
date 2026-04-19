@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bibliothèque en ligne{% endblock %}</title>
+    <link rel="stylesheet" href="/css/style.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+{# ── Navigation ──────────────────────────────────────────── #}
+<header class="site-header">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="/" class="brand-link">
+                <span class="brand-icon">📚</span>
+                <span class="brand-name">Bibliothèque</span>
+            </a>
+        </div>
+
+        {# Burger menu (mobile) #}
+        <button class="nav-burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-menu" id="navMenu">
+            <ul class="nav-links">
+                <li><a href="/" class="nav-link {% if app.request.pathinfo == '/' %}active{% endif %}">Catalogue</a></li>
+                {% if session.isLoggedIn %}
+                    <li><a href="/logout" class="nav-link">Déconnexion</a></li>
+                    {% if session.isAdmin %}
+                        <li>
+                            <a href="/admin/books/new" class="btn btn-primary btn-sm">
+                                + Ajouter un livre
+                            </a>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li><a href="/login"    class="nav-link">Connexion</a></li>
+                    <li><a href="/register" class="btn btn-primary btn-sm">S'inscrire</a></li>
+                {% endif %}
+            </ul>
+
+            {% if session.isLoggedIn %}
+            <div class="nav-user">
+                <span class="user-badge {% if session.isAdmin %}user-badge--admin{% endif %}">
+                    {% if session.isAdmin %}👑{% else %}👤{% endif %}
+                    {{ session.userName }}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+
+{# ── Flash messages ──────────────────────────────────────── #}
+{% set flashSuccess = flash('success') %}
+{% set flashError   = flash('error') %}
+{% if flashSuccess %}
+    <div class="alert alert--success" role="alert">
+        <span class="alert-icon">✓</span>
+        {{ flashSuccess|raw }}
+    </div>
+{% endif %}
+{% if flashError %}
+    <div class="alert alert--error" role="alert">
+        <span class="alert-icon">✕</span>
+        {{ flashError }}
+    </div>
+{% endif %}
+
+{# ── Contenu principal ───────────────────────────────────── #}
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+{# ── Footer ──────────────────────────────────────────────── #}
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p class="footer-copy">
+            &copy; {{ "now"|date("Y") }} Bibliothèque en ligne — Projet académique
+        </p>
+        <nav class="footer-nav">
+            <a href="/mentions-legales" class="footer-link">Mentions légales</a>
+        </nav>
+    </div>
+</footer>
+
+<script src="/js/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

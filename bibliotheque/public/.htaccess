@@ -1,0 +1,11 @@
+Options -Indexes
+RewriteEngine On
+
+# Bloquer l'accès aux fichiers sensibles
+RewriteRule ^\.env$ - [F,L]
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+
+# Rediriger tout vers index.php sauf fichiers/dossiers existants
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

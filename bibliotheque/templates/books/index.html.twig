@@ -1,0 +1,165 @@
+{% extends "layout/base.html.twig" %}
+
+{% block title %}Catalogue — Bibliothèque en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {# ── En-tête catalogue ──────────────────────────────────── #}
+    <div class="page-header">
+        <h1 class="page-title">
+            <span class="page-title-icon">📚</span>
+            Catalogue de livres
+        </h1>
+        <p class="page-subtitle">
+            {% if search %}
+                {{ total }} résultat(s) pour « <strong>{{ search }}</strong> »
+            {% else %}
+                {{ total }} livre(s) dans la bibliothèque
+            {% endif %}
+        </p>
+    </div>
+
+    {# ── Barre de recherche + tri ───────────────────────────── #}
+    <div class="search-bar-wrapper">
+        <form action="/" method="GET" class="search-form" role="search">
+            <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="search"
+                    name="search"
+                    class="search-input"
+                    placeholder="Rechercher par titre, auteur ou genre…"
+                    value="{{ search }}"
+                    aria-label="Rechercher un livre"
+                >
+                <button type="submit" class="btn btn-primary search-btn">Rechercher</button>
+                {% if search %}
+                    <a href="/" class="btn btn-ghost search-clear" title="Effacer la recherche">✕</a>
+                {% endif %}
+            </div>
+
+            <div class="sort-group">
+                <label for="sort" class="sort-label">Trier par :</label>
+                <select name="sort" id="sort" class="sort-select" onchange="this.form.submit()">
+                    <option value="title"        {% if sort == 'title' %}selected{% endif %}>Titre</option>
+                    <option value="author"       {% if sort == 'author' %}selected{% endif %}>Auteur</option>
+                    <option value="published_at" {% if sort == 'published_at' %}selected{% endif %}>Année</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    {# ── Grille de livres ──────────────────────────────────── #}
+    {% if books is empty %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h2 class="empty-state-title">Aucun livre trouvé</h2>
+            <p class="empty-state-text">
+                {% if search %}
+                    Aucun résultat pour « {{ search }} ». Essayez un autre terme de recherche.
+                    <br><a href="/" class="link">Voir tout le catalogue</a>
+                {% else %}
+                    La bibliothèque est vide pour l'instant.
+                {% endif %}
+            </p>
+        </div>
+    {% else %}
+        <div class="books-grid">
+            {% for book in books %}
+            <article class="book-card">
+                <a href="/books/{{ book.id }}" class="book-card-link">
+                    <div class="book-cover-wrapper">
+                        {% if book.cover_url %}
+                            <img
+                                src="{{ book.cover_url }}"
+                                alt="Couverture de {{ book.title }}"
+                                class="book-cover"
+                                loading="lazy"
+                                onerror="this.src='/images/no-cover.svg'"
+                            >
+                        {% else %}
+                            <div class="book-cover book-cover--placeholder">
+                                <span class="cover-placeholder-icon">📖</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="book-card-body">
+                        <h2 class="book-title">{{ book.title }}</h2>
+                        <p class="book-author">{{ book.author }}</p>
+                        <div class="book-meta">
+                            {% if book.genre %}
+                                <span class="book-genre badge">{{ book.genre }}</span>
+                            {% endif %}
+                            {% if book.published_at %}
+                                <span class="book-year">{{ book.published_at }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+
+                {% if session.isAdmin %}
+                <div class="book-card-actions">
+                    <a href="/admin/books/{{ book.id }}/edit" class="btn btn-sm btn-secondary">✏️ Modifier</a>
+                    <button
+                        class="btn btn-sm btn-danger"
+                        data-delete-id="{{ book.id }}"
+                        data-delete-title="{{ book.title }}"
+                    >🗑️ Supprimer</button>
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+
+        {# ── Pagination ─────────────────────────────────────── #}
+        {% if totalPages > 1 %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page > 1 %}
+                <a href="?page={{ page - 1 }}&search={{ search }}&sort={{ sort }}" class="pagination-btn" aria-label="Page précédente">‹</a>
+            {% else %}
+                <span class="pagination-btn pagination-btn--disabled" aria-disabled="true">‹</span>
+            {% endif %}
+
+            {% for i in 1..totalPages %}
+                {% if i == page %}
+                    <span class="pagination-btn pagination-btn--active" aria-current="page">{{ i }}</span>
+                {% elseif i == 1 or i == totalPages or (i >= page - 2 and i <= page + 2) %}
+                    <a href="?page={{ i }}&search={{ search }}&sort={{ sort }}" class="pagination-btn">{{ i }}</a>
+                {% elseif i == page - 3 or i == page + 3 %}
+                    <span class="pagination-ellipsis">…</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if page < totalPages %}
+                <a href="?page={{ page + 1 }}&search={{ search }}&sort={{ sort }}" class="pagination-btn" aria-label="Page suivante">›</a>
+            {% else %}
+                <span class="pagination-btn pagination-btn--disabled" aria-disabled="true">›</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+    {% endif %}
+</div>
+
+{# ── Modale de confirmation de suppression ───────────────── #}
+{% if session.isAdmin %}
+<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Confirmer la suppression</h2>
+        </div>
+        <div class="modal-body">
+            <p>Êtes-vous sûr de vouloir supprimer le livre <strong id="modalBookTitle"></strong> ?</p>
+            <p class="modal-warning">Cette action est irréversible.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" id="modalCancel">Annuler</button>
+            <form id="deleteForm" method="POST" action="">
+                {{ csrf_field()|raw }}
+                <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

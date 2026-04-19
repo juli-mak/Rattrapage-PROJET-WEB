@@ -1,0 +1,118 @@
+{% extends "layout/base.html.twig" %}
+{% block title %}Inscription — Bibliothèque en ligne{% endblock %}
+
+{% block content %}
+<div class="container container--auth">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">📝</div>
+            <h1 class="auth-title">Créer un compte</h1>
+            <p class="auth-subtitle">Rejoignez la bibliothèque en ligne</p>
+        </div>
+
+        {% if errors is defined and errors is not empty %}
+        <div class="alert alert--error" role="alert">
+            {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/register" class="form" novalidate>
+            {{ csrf_field()|raw }}
+
+            <div class="form-group">
+                <label for="username" class="form-label">Nom d'utilisateur *</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="form-input"
+                    value="{{ username ?? '' }}"
+                    minlength="3"
+                    maxlength="50"
+                    required
+                    autocomplete="username"
+                    placeholder="Entre 3 et 50 caractères"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">Adresse e-mail *</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-input"
+                    value="{{ email ?? '' }}"
+                    required
+                    autocomplete="email"
+                    placeholder="vous@exemple.fr"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Mot de passe *</label>
+                <div class="input-password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-input"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                        placeholder="8 caractères minimum"
+                    >
+                    <button type="button" class="password-toggle" aria-label="Afficher/masquer" data-target="password">👁</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password2" class="form-label">Confirmer le mot de passe *</label>
+                <div class="input-password-wrapper">
+                    <input
+                        type="password"
+                        id="password2"
+                        name="password2"
+                        class="form-input"
+                        required
+                        autocomplete="new-password"
+                        placeholder="Répétez le mot de passe"
+                    >
+                    <button type="button" class="password-toggle" aria-label="Afficher/masquer" data-target="password2">👁</button>
+                </div>
+                <span class="form-hint" id="passwordMatchHint"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
+        </form>
+
+        <p class="auth-footer">
+            Déjà un compte ?
+            <a href="/login" class="link">Se connecter</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Vérification en temps réel de la correspondance des mots de passe
+const p1   = document.getElementById('password');
+const p2   = document.getElementById('password2');
+const hint = document.getElementById('passwordMatchHint');
+
+function checkMatch() {
+    if (!p2.value) { hint.textContent = ''; return; }
+    if (p1.value === p2.value) {
+        hint.textContent = '✓ Les mots de passe correspondent';
+        hint.style.color = 'var(--color-success)';
+    } else {
+        hint.textContent = '✕ Les mots de passe ne correspondent pas';
+        hint.style.color = 'var(--color-danger)';
+    }
+}
+
+p1.addEventListener('input', checkMatch);
+p2.addEventListener('input', checkMatch);
+</script>
+{% endblock %}

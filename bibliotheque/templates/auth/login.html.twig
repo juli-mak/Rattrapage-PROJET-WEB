@@ -1,0 +1,63 @@
+{% extends "layout/base.html.twig" %}
+{% block title %}Connexion — Bibliothèque en ligne{% endblock %}
+
+{% block content %}
+<div class="container container--auth">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-icon">🔐</div>
+            <h1 class="auth-title">Connexion</h1>
+            <p class="auth-subtitle">Accédez à votre espace bibliothèque</p>
+        </div>
+
+        {% if errors is defined and errors is not empty %}
+        <div class="alert alert--error" role="alert">
+            {% for error in errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login" class="form" novalidate>
+            {{ csrf_field()|raw }}
+
+            <div class="form-group">
+                <label for="email" class="form-label">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-input"
+                    value="{{ email ?? '' }}"
+                    required
+                    autocomplete="email"
+                    placeholder="vous@exemple.fr"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Mot de passe</label>
+                <div class="input-password-wrapper">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-input"
+                        required
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                    >
+                    <button type="button" class="password-toggle" aria-label="Afficher/masquer le mot de passe" data-target="password">
+                        👁
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
+
+        <p class="auth-footer">
+            Pas encore de compte ?
+            <a href="/register" class="link">S'inscrire</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

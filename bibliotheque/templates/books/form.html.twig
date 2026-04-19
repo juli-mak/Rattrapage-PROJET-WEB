@@ -1,0 +1,186 @@
+{% extends "layout/base.html.twig" %}
+
+{% block title %}
+    {% if book and book.id is defined %}Modifier « {{ book.title }} »{% else %}Ajouter un livre{% endif %}
+    — Bibliothèque en ligne
+{% endblock %}
+
+{% block content %}
+<div class="container container--narrow">
+
+    <div class="page-header">
+        <h1 class="page-title">
+            {% if book and book.id is defined %}
+                ✏️ Modifier un livre
+            {% else %}
+                ➕ Ajouter un livre
+            {% endif %}
+        </h1>
+    </div>
+
+    {# Affichage des erreurs #}
+    {% if errors is not empty %}
+    <div class="alert alert--error" role="alert">
+        <strong>Veuillez corriger les erreurs suivantes :</strong>
+        <ul class="error-list">
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <form
+            method="POST"
+            action="{% if book and book.id is defined %}/admin/books/{{ book.id }}/edit{% else %}/admin/books/new{% endif %}"
+            class="form"
+            novalidate
+        >
+            {{ csrf_field()|raw }}
+
+            <div class="form-row">
+                <div class="form-group form-group--required">
+                    <label for="title" class="form-label">Titre *</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="form-input"
+                        value="{{ book.title ?? '' }}"
+                        maxlength="200"
+                        required
+                        placeholder="Ex : Le Petit Prince"
+                    >
+                </div>
+
+                <div class="form-group form-group--required">
+                    <label for="author" class="form-label">Auteur *</label>
+                    <input
+                        type="text"
+                        id="author"
+                        name="author"
+                        class="form-input"
+                        value="{{ book.author ?? '' }}"
+                        maxlength="100"
+                        required
+                        placeholder="Ex : Antoine de Saint-Exupéry"
+                    >
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="genre" class="form-label">Genre</label>
+                    <input
+                        type="text"
+                        id="genre"
+                        name="genre"
+                        class="form-input"
+                        value="{{ book.genre ?? '' }}"
+                        maxlength="60"
+                        placeholder="Ex : Roman, Policier, Science-fiction…"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="published_at" class="form-label">Année de publication</label>
+                    <input
+                        type="number"
+                        id="published_at"
+                        name="published_at"
+                        class="form-input"
+                        value="{{ book.published_at ?? '' }}"
+                        min="1000"
+                        max="{{ "now"|date("Y") + 1 }}"
+                        placeholder="Ex : 1943"
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="isbn" class="form-label">ISBN</label>
+                <input
+                    type="text"
+                    id="isbn"
+                    name="isbn"
+                    class="form-input"
+                    value="{{ book.isbn ?? '' }}"
+                    maxlength="20"
+                    placeholder="Ex : 978-2-07-040850-4"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="cover_url" class="form-label">URL de la couverture</label>
+                <input
+                    type="url"
+                    id="cover_url"
+                    name="cover_url"
+                    class="form-input"
+                    value="{{ book.cover_url ?? '' }}"
+                    placeholder="https://…"
+                >
+                <span class="form-hint">Lien vers une image (JPG, PNG, WebP…)</span>
+                {% if book and book.cover_url %}
+                    <div class="cover-preview">
+                        <img src="{{ book.cover_url }}" alt="Aperçu couverture" id="coverPreview" onerror="this.style.display='none'">
+                    </div>
+                {% else %}
+                    <div class="cover-preview" id="coverPreviewWrapper" style="display:none">
+                        <img src="" alt="Aperçu couverture" id="coverPreview">
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    class="form-textarea"
+                    rows="6"
+                    placeholder="Résumé ou description du livre…"
+                >{{ book.description ?? '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% if book and book.id is defined %}/books/{{ book.id }}{% else %}/{% endif %}" class="btn btn-ghost">
+                    ← Annuler
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    {% if book and book.id is defined %}
+                        💾 Enregistrer les modifications
+                    {% else %}
+                        ➕ Ajouter le livre
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Prévisualisation de la couverture en temps réel
+const urlInput = document.getElementById('cover_url');
+const preview  = document.getElementById('coverPreview');
+const wrapper  = document.getElementById('coverPreviewWrapper');
+
+if (urlInput && preview) {
+    urlInput.addEventListener('input', function () {
+        const val = this.value.trim();
+        if (val) {
+            preview.src = val;
+            preview.style.display = 'block';
+            if (wrapper) wrapper.style.display = 'block';
+            preview.onerror = () => { preview.style.display = 'none'; };
+        } else {
+            preview.style.display = 'none';
+            if (wrapper) wrapper.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

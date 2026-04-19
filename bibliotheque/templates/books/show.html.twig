@@ -1,0 +1,129 @@
+{% extends "layout/base.html.twig" %}
+
+{% block title %}{{ book.title }} — Bibliothèque en ligne{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    {# ── Fil d'Ariane ───────────────────────────────────────── #}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="/" class="breadcrumb-link">Catalogue</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">{{ book.title }}</span>
+    </nav>
+
+    {# ── Fiche livre ────────────────────────────────────────── #}
+    <article class="book-detail">
+        <div class="book-detail-cover">
+            {% if book.cover_url %}
+                <img
+                    src="{{ book.cover_url }}"
+                    alt="Couverture de {{ book.title }}"
+                    class="book-detail-img"
+                    onerror="this.src='/images/no-cover.svg'"
+                >
+            {% else %}
+                <div class="book-detail-img book-detail-img--placeholder">
+                    <span>📖</span>
+                </div>
+            {% endif %}
+
+            {# Actions admin sous la couverture #}
+            {% if session.isAdmin %}
+            <div class="book-detail-actions">
+                <a href="/admin/books/{{ book.id }}/edit" class="btn btn-secondary btn-block">
+                    ✏️ Modifier ce livre
+                </a>
+                <button
+                    class="btn btn-danger btn-block"
+                    data-delete-id="{{ book.id }}"
+                    data-delete-title="{{ book.title }}"
+                >
+                    🗑️ Supprimer ce livre
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="book-detail-info">
+            <header class="book-detail-header">
+                <h1 class="book-detail-title">{{ book.title }}</h1>
+                <p class="book-detail-author">par <strong>{{ book.author }}</strong></p>
+                <div class="book-detail-badges">
+                    {% if book.genre %}
+                        <span class="badge badge--genre">{{ book.genre }}</span>
+                    {% endif %}
+                    {% if book.published_at %}
+                        <span class="badge badge--year">📅 {{ book.published_at }}</span>
+                    {% endif %}
+                </div>
+            </header>
+
+            {# Métadonnées #}
+            <dl class="book-meta-list">
+                {% if book.isbn %}
+                <div class="book-meta-item">
+                    <dt>ISBN</dt>
+                    <dd>{{ book.isbn }}</dd>
+                </div>
+                {% endif %}
+                <div class="book-meta-item">
+                    <dt>Ajouté le</dt>
+                    <dd>{{ book.created_at|date("d/m/Y") }}</dd>
+                </div>
+            </dl>
+
+            {# ── Description paginée ────────────────────────── #}
+            {% if descPages > 0 %}
+            <section class="book-description">
+                <h2 class="description-title">Description</h2>
+
+                <div class="description-content">
+                    <p>{{ descContent }}</p>
+                </div>
+
+                {# Pagination de la description #}
+                {% if descPages > 1 %}
+                <nav class="desc-pagination" aria-label="Pagination de la description">
+                    {% if descPage > 1 %}
+                        <a href="/books/{{ book.id }}?desc_page={{ descPage - 1 }}" class="btn btn-sm btn-ghost">‹ Précédent</a>
+                    {% endif %}
+                    <span class="desc-page-info">Partie {{ descPage }} / {{ descPages }}</span>
+                    {% if descPage < descPages %}
+                        <a href="/books/{{ book.id }}?desc_page={{ descPage + 1 }}" class="btn btn-sm btn-ghost">Suivant ›</a>
+                    {% endif %}
+                </nav>
+                {% endif %}
+            </section>
+            {% endif %}
+        </div>
+    </article>
+
+    {# ── Retour au catalogue ─────────────────────────────────── #}
+    <div class="back-link-wrapper">
+        <a href="/" class="btn btn-ghost">← Retour au catalogue</a>
+    </div>
+</div>
+
+{# ── Modale suppression (admin) ──────────────────────────── #}
+{% if session.isAdmin %}
+<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+        <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Confirmer la suppression</h2>
+        </div>
+        <div class="modal-body">
+            <p>Êtes-vous sûr de vouloir supprimer <strong id="modalBookTitle"></strong> ?</p>
+            <p class="modal-warning">⚠️ Cette action est irréversible.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" id="modalCancel">Annuler</button>
+            <form id="deleteForm" method="POST" action="">
+                {{ csrf_field()|raw }}
+                <button type="submit" class="btn btn-danger">Supprimer définitivement</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

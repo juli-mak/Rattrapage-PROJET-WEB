@@ -1,0 +1,107 @@
+{% extends "layout/base.html.twig" %}
+{% block title %}Mentions légales — Bibliothèque en ligne{% endblock %}
+
+{% block content %}
+<div class="container container--narrow">
+    <div class="page-header">
+        <h1 class="page-title">⚖️ Mentions légales</h1>
+        <p class="page-subtitle">Conformément à la loi n°2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique</p>
+    </div>
+
+    <div class="card legal-card">
+
+        <section class="legal-section">
+            <h2>1. Éditeur du site</h2>
+            <p>Le présent site est édité à titre académique dans le cadre d'un projet de formation.</p>
+            <dl class="legal-dl">
+                <dt>Nom de l'éditeur</dt><dd>Étudiant(e) — Projet de rattrapage Développement Web</dd>
+                <dt>Établissement</dt><dd>Établissement d'enseignement supérieur</dd>
+                <dt>Contact</dt><dd>contact@bibliotheque-projet.fr (fictif)</dd>
+                <dt>Directeur de la publication</dt><dd>L'étudiant(e) responsable du projet</dd>
+            </dl>
+        </section>
+
+        <section class="legal-section">
+            <h2>2. Hébergement</h2>
+            <dl class="legal-dl">
+                <dt>Hébergeur</dt><dd>Localhost (environnement de développement) / Serveur académique</dd>
+                <dt>Adresse</dt><dd>Non applicable — environnement local</dd>
+            </dl>
+        </section>
+
+        <section class="legal-section">
+            <h2>3. Propriété intellectuelle</h2>
+            <p>
+                L'ensemble du contenu de ce site (structure, textes, code source, présentation) est protégé par
+                les lois relatives à la propriété intellectuelle. Les données bibliographiques (titres, auteurs,
+                descriptions) sont utilisées à des fins pédagogiques uniquement.
+            </p>
+            <p>
+                Les couvertures de livres proviennent de sources libres de droits ou d'APIs publiques
+                (Open Library). Toute reproduction à des fins commerciales est interdite.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>4. Données personnelles (RGPD)</h2>
+            <p>
+                Conformément au Règlement Général sur la Protection des Données (RGPD — UE 2016/679)
+                et à la loi Informatique et Libertés, vous disposez de droits sur vos données personnelles.
+            </p>
+            <h3>Données collectées</h3>
+            <ul>
+                <li>Nom d'utilisateur (pseudonyme)</li>
+                <li>Adresse e-mail</li>
+                <li>Mot de passe (stocké sous forme hashée avec bcrypt — non lisible)</li>
+                <li>Date d'inscription</li>
+            </ul>
+            <h3>Finalités du traitement</h3>
+            <ul>
+                <li>Authentification et gestion du compte utilisateur</li>
+                <li>Distinction des droits d'accès (rôle utilisateur / administrateur)</li>
+            </ul>
+            <h3>Vos droits</h3>
+            <p>
+                Conformément au RGPD, vous disposez des droits suivants : droit d'accès, de rectification,
+                d'effacement (« droit à l'oubli »), de limitation du traitement, d'opposition.
+                Pour exercer ces droits, contactez-nous à : <strong>contact@bibliotheque-projet.fr</strong>
+            </p>
+            <p>
+                En cas de litige, vous pouvez introduire une réclamation auprès de la
+                <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer" class="link">CNIL</a>.
+            </p>
+        </section>
+
+        <section class="legal-section">
+            <h2>5. Cookies</h2>
+            <p>
+                Ce site utilise uniquement un cookie de session technique (<code>PHPSESSID</code>),
+                strictement nécessaire au fonctionnement de l'authentification. Ce cookie est :
+            </p>
+            <ul>
+                <li>Temporaire : il expire à la fermeture du navigateur</li>
+                <li>Sécurisé : attributs <code>HttpOnly</code> et <code>SameSite=Strict</code></li>
+                <li>Non utilisé à des fins de traçage ou de publicité</li>
+            </ul>
+            <p>Aucun cookie tiers, analytique ou publicitaire n'est utilisé sur ce site.</p>
+        </section>
+
+        <section class="legal-section">
+            <h2>6. Responsabilité</h2>
+            <p>
+                Ce site est un projet académique. Les informations présentées sont fournies à titre
+                pédagogique et peuvent être incomplètes ou fictives. L'éditeur ne saurait être tenu
+                responsable de tout dommage direct ou indirect lié à l'utilisation du site.
+            </p>
+        </section>
+
+        <div class="legal-date">
+            <p>Document mis à jour le {{ "now"|date("d/m/Y") }}</p>
+        </div>
+    </div>
+
+    <div class="back-link-wrapper">
+        <a href="/" class="btn btn-ghost">← Retour au catalogue</a>
+    </div>
+</div>
+{% endblock %}
